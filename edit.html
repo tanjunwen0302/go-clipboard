@@ -210,6 +210,25 @@
             text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.3);
         }
 
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: var(--secondary-text-color);
+            flex-shrink: 0; /* 防止页脚被压缩 */
+        }
+
+        footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent-hover-color);
+            text-decoration: underline;
+        }
+
     </style>
 </head>
 <body>
@@ -245,7 +264,7 @@
         </ul>
         <div class="upload-section">
             <form id="uploadForm" enctype="multipart/form-data">
-                <label for="fileInput" class="upload-label">选择或拖拽文件上传</label>
+                <label for="fileInput" class="upload-label">选择文件上传(单个文件最大50MB)</label>
                 <input type="file" id="fileInput" name="fileToUpload">
             </form>
             <div id="progress-wrapper">
@@ -255,6 +274,11 @@
         </div>
     </div>
 </div>
+<footer>
+    <p>
+        &copy; 2025 Go Clipboard by <a href="https://github.com/tanjunwen0302" target="_blank" rel="noopener noreferrer">tanjunwen&yangfengxue</a>. All Rights Reserved.
+    </p>
+</footer>
 
 <script>
     const editor = document.getElementById('editor');
