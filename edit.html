@@ -215,10 +215,14 @@
 
         footer {
             text-align: center;
-            padding: 1rem;
+            padding: 0 1rem 0.5rem; /* 进一步压缩垂直空间 */
             font-size: 0.9rem;
             color: var(--secondary-text-color);
             flex-shrink: 0; /* 防止页脚被压缩 */
+        }
+
+        footer p {
+            margin: 0; /* 移除段落的默认外边距，这是主要的垂直空间来源 */
         }
 
         footer a {
