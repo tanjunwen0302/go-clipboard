@@ -14,228 +14,126 @@
             --accent-color: #bb86fc;
             --accent-hover-color: #a362ff;
             --error-color: #cf6679;
+            --drop-zone-bg: rgba(187, 134, 252, 0.1);
         }
 
         html, body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
+            margin: 0; padding: 0; height: 100%;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--primary-text-color);
-            display: flex;
-            flex-direction: column;
+            background-color: var(--bg-color); color: var(--primary-text-color);
+            display: flex; flex-direction: column;
         }
 
         .container {
-            display: grid;
-            grid-template-columns: 1fr;
-            grid-template-rows: 1fr auto;
-            gap: 1.5rem;
-            padding: 1.5rem;
-            flex-grow: 1;
-            box-sizing: border-box;
-            overflow: hidden; /* 防止容器本身出现滚动条 */
+            display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto;
+            gap: 1.5rem; padding: 1.5rem; flex-grow: 1;
+            box-sizing: border-box; overflow: hidden;
         }
 
         @media (min-width: 768px) {
-            .container {
-                grid-template-columns: 2fr 1fr;
-                grid-template-rows: 1fr;
-            }
+            .container { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr; }
         }
 
         .editor-area, .file-area {
-            background-color: var(--surface-color);
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            background-color: var(--surface-color); border-radius: 12px;
+            border: 1px solid var(--border-color); padding: 1.5rem;
+            display: flex; flex-direction: column; overflow: hidden;
+            transition: background-color 0.3s ease;
         }
+
+        .file-area.drag-over { background-color: var(--drop-zone-bg); border-style: dashed; }
 
         textarea#editor {
-            flex-grow: 1;
-            width: 100%;
-            background-color: transparent;
-            color: var(--primary-text-color);
-            border: none;
-            font-size: 16px;
-            line-height: 1.6;
-            resize: none;
-            box-sizing: border-box;
+            flex-grow: 1; width: 100%; background-color: transparent;
+            color: var(--primary-text-color); border: none; font-size: 16px;
+            line-height: 1.6; resize: none; box-sizing: border-box;
         }
-
-        textarea#editor:focus {
-            outline: none;
-        }
+        textarea#editor:focus { outline: none; }
 
         .file-area h2 {
-            margin-top: 0;
-            margin-bottom: 1rem;
-            color: var(--primary-text-color);
-            font-size: 1.25rem;
-            border-bottom: 1px solid var(--border-color);
+            margin-top: 0; margin-bottom: 1rem; color: var(--primary-text-color);
+            font-size: 1.25rem; border-bottom: 1px solid var(--border-color);
             padding-bottom: 0.75rem;
         }
 
-        #fileList {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            overflow-y: auto;
-            flex-grow: 1;
+        #fileList, #fileList ul {
+            list-style: none; padding: 0; margin: 0;
         }
+        #fileList { overflow-y: auto; flex-grow: 1; }
+        #fileList ul { padding-left: 2rem; }
 
         .file-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.75rem;
-            border-radius: 8px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.6rem 0.75rem; border-radius: 8px;
             transition: background-color 0.2s ease;
         }
-
-        .file-item:hover {
-            background-color: rgba(255, 255, 255, 0.05);
-        }
+        .file-item:hover { background-color: rgba(255, 255, 255, 0.05); }
 
         .file-link {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-            color: var(--primary-text-color);
-            flex-grow: 1;
-            overflow: hidden;
+            display: flex; align-items: center; gap: 0.75rem;
+            text-decoration: none; color: var(--primary-text-color);
+            flex-grow: 1; overflow: hidden; cursor: default;
         }
+        .file-link.is-folder { cursor: pointer; }
 
         .file-link .file-name {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
-        .file-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+        .file-icon { width: 24px; height: 24px; flex-shrink: 0; }
+        .is-folder > .file-link > .file-icon .folder-icon { display: block; }
+        .is-folder > .file-link > .file-icon .file-icon-svg { display: none; }
+        .file-item:not(.is-folder) > .file-link > .file-icon .folder-icon { display: none; }
 
+        .folder-icon { display: none; }
+        .folder-icon .folder-arrow { transition: transform 0.2s ease-in-out; }
+        .is-folder.collapsed > .file-link > .file-icon .folder-arrow { transform: rotate(-90deg); }
+
+        .file-actions { display: flex; align-items: center; gap: 0.5rem; }
         .action-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 0.5rem;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.2s ease;
+            background: none; border: none; cursor: pointer; padding: 0.5rem;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; transition: background-color 0.2s ease;
         }
+        .action-btn:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .action-btn svg { width: 20px; height: 20px; }
+        .action-btn.download-btn svg { stroke: var(--secondary-text-color); }
+        .action-btn.delete-btn svg { stroke: var(--error-color); }
 
-        .action-btn:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .action-btn svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        .action-btn.download-btn svg {
-            stroke: var(--secondary-text-color);
-        }
-
-        .action-btn.delete-btn svg {
-            stroke: var(--error-color);
-        }
-
-        .upload-section {
-            margin-top: 1.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-color);
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
+        .upload-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        .upload-buttons { display: flex; gap: 1rem; }
+        .upload-buttons .upload-label { flex: 1; }
+        input[type="file"] { display: none; }
         .upload-label {
-            display: block;
-            background-color: var(--accent-color);
-            color: #000;
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: background-color 0.3s;
+            display: block; background-color: var(--accent-color); color: #000;
+            padding: 0.75rem 1.5rem; border-radius: 8px; text-align: center;
+            cursor: pointer; transition: background-color 0.3s; font-size: 0.9rem;
         }
+        .upload-label:hover { background-color: var(--accent-hover-color); }
 
-        .upload-label:hover {
-            background-color: var(--accent-hover-color);
-        }
-
-        #progress-wrapper {
-            position: relative;
-            margin-top: 1rem;
-            display: none;
-        }
-
+        #progress-wrapper { position: relative; margin-top: 1rem; display: none; }
         #progressBar {
-            width: 100%;
-            height: 24px;
-            -webkit-appearance: none;
-            appearance: none;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
+            width: 100%; height: 24px; -webkit-appearance: none; appearance: none;
+            border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color);
         }
-
-        #progressBar::-webkit-progress-bar {
-            background-color: var(--border-color);
-        }
-
-        #progressBar::-webkit-progress-value {
-            background-color: var(--accent-color);
-            transition: width 0.2s ease-in-out;
-        }
-
+        #progressBar::-webkit-progress-bar { background-color: var(--border-color); }
+        #progressBar::-webkit-progress-value { background-color: var(--accent-color); transition: width 0.2s ease-in-out; }
         #progress-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: #000;
-            font-weight: bold;
-            font-size: 14px;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: #000; font-weight: bold; font-size: 14px;
             text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.3);
         }
 
         footer {
-            text-align: center;
-            padding: 0 1rem 0.5rem; /* 进一步压缩垂直空间 */
-            font-size: 0.9rem;
-            color: var(--secondary-text-color);
-            flex-shrink: 0; /* 防止页脚被压缩 */
+            text-align: center; padding: 0 1rem 0.5rem; font-size: 0.9rem;
+            color: var(--secondary-text-color); flex-shrink: 0;
         }
+        footer p { margin: 0; }
+        footer a { color: var(--accent-color); text-decoration: none; transition: color 0.2s ease; }
+        footer a:hover { color: var(--accent-hover-color); text-decoration: underline; }
 
-        footer p {
-            margin: 0; /* 移除段落的默认外边距，这是主要的垂直空间来源 */
-        }
-
-        footer a {
-            color: var(--accent-color);
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        footer a:hover {
-            color: var(--accent-hover-color);
-            text-decoration: underline;
-        }
-
+        /* Hide nested lists by default if folder is collapsed */
+        .is-folder.collapsed + ul { display: none; }
     </style>
 </head>
 <body>
@@ -247,33 +145,26 @@
 
     <div class="file-area">
         <h2>已上传文件</h2>
+        {{if .Files}}
         <ul id="fileList">
-            {{if .Files}}
-            {{range .Files}}
-            <li class="file-item" id="file-{{.Name}}">
-                    <span class="file-link">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        <span class="file-name" title="{{.Name}}">{{.Name}}</span>
-                    </span>
-                <div class="file-actions">
-                    <a href="{{.Path}}" class="action-btn download-btn" download title="下载文件">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    </a>
-                    <button class="action-btn delete-btn" data-path="{{.Path}}" title="删除文件">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                    </button>
-                </div>
-            </li>
-            {{end}}
-            {{else}}
-            <li id="no-files" style="text-align: center; color: var(--secondary-text-color); padding: 2rem;">暂无文件</li>
-            {{end}}
+            {{template "fileTree" .Files}}
         </ul>
+        {{else}}
+        <p id="no-files" style="text-align: center; color: var(--secondary-text-color); padding: 2rem;">暂无文件，可拖拽文件/文件夹至此区域上传</p>
+        {{end}}
         <div class="upload-section">
             <form id="uploadForm" enctype="multipart/form-data">
-                <label for="fileInput" class="upload-label">选择文件上传(单个文件最大50MB)</label>
-                <input type="file" id="fileInput" name="fileToUpload">
+                <div class="upload-buttons">
+                    <label for="fileInput" class="upload-label">选择文件 (可多选)</label>
+                    <input type="file" id="fileInput" name="fileToUpload" multiple>
+
+                    <label for="folderInput" class="upload-label">选择文件夹</label>
+                    <input type="file" id="folderInput" name="folderToUpload" webkitdirectory>
+                </div>
             </form>
+            <p style="text-align: center; font-size: 0.9rem; color: var(--secondary-text-color); margin-top: 0.5rem;">
+                或将文件/文件夹拖拽到上方区域
+            </p>
             <div id="progress-wrapper">
                 <progress id="progressBar" value="0" max="100"></progress>
                 <span id="progress-text">0%</span>
@@ -281,134 +172,228 @@
         </div>
     </div>
 </div>
+
 <footer>
-    <p>
-        &copy; 2025 Go Clipboard by <a href="https://github.com/tanjunwen0302" target="_blank" rel="noopener noreferrer">tanjunwen&yangfengxue</a>. All Rights Reserved.
-    </p>
+    <p>🐑💨❄️&copy; 2025 Go Clipboard by <a href="https://github.com/tanjunwen0302" target="_blank" rel="noopener noreferrer">tanjunwen&yangfengxue</a>. All Rights Reserved.</p>
 </footer>
 
+{{define "fileTree"}}
+{{range .}}
+<li class="file-item {{if .IsDir}}is-folder collapsed{{end}}" data-path="{{.Path}}">
+        <span class="file-link {{if .IsDir}}is-folder{{end}}">
+            <span class="file-icon">
+                <!-- File Icon -->
+                <svg class="file-icon-svg" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <!-- Folder Icon -->
+                <svg class="folder-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="folder-arrow"><polyline points="6 9 12 15 18 9"></polyline></g><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </span>
+            <span class="file-name" title="{{.Name}}">{{.Name}}</span>
+        </span>
+    <div class="file-actions">
+        {{if .IsDir}}
+        <a href="/download-archive{{.Path}}" class="action-btn download-btn" title="下载文件夹 (zip)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        </a>
+        {{else}}
+        <a href="{{.Path}}" class="action-btn download-btn" download title="下载文件">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        </a>
+        {{end}}
+        <button class="action-btn delete-btn" data-path="{{.Path}}" data-is-dir="{{.IsDir}}" data-name="{{.Name}}" title="删除">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+        </button>
+    </div>
+</li>
+{{if .Children}}
+<ul>
+    {{template "fileTree" .Children}}
+</ul>
+{{end}}
+{{end}}
+{{end}}
+
 <script>
-    const editor = document.getElementById('editor');
-    const path = window.location.pathname;
-    let contentChanged = false;
+    document.addEventListener('DOMContentLoaded', () => {
+        const editor = document.getElementById('editor');
+        const path = window.location.pathname;
+        let contentChanged = false;
 
-    const saveContent = (isUnloading = false) => {
-        if (!contentChanged) return;
-        const content = editor.value;
-        if (isUnloading && navigator.sendBeacon) {
-            navigator.sendBeacon(path, content);
-        } else {
-            fetch(path, {
-                method: 'POST',
-                body: content,
-                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                keepalive: true
-            }).then(response => {
-                if (response.ok) {
-                    console.log('内容已保存。');
-                    contentChanged = false;
-                }
-            }).catch(error => console.error('保存时发生错误:', error));
-        }
-    };
+        const saveContent = (isUnloading = false) => {
+            if (!contentChanged) return;
+            const content = editor.value;
+            const data = new Blob([content], { type: 'text/plain; charset=utf-8' });
 
-    editor.addEventListener('input', () => { contentChanged = true; });
-    editor.addEventListener('blur', () => saveContent(false));
-    window.addEventListener('pagehide', () => saveContent(true));
-
-    const fileInput = document.getElementById('fileInput');
-    const progressWrapper = document.getElementById('progress-wrapper');
-    const progressBar = document.getElementById('progressBar');
-    const progressText = document.getElementById('progress-text');
-
-    fileInput.addEventListener('change', () => {
-        if (fileInput.files.length > 0) {
-            uploadFile(fileInput.files[0]);
-        }
-    });
-
-    function uploadFile(file) {
-        const formData = new FormData();
-        formData.append('fileToUpload', file);
-        progressWrapper.style.display = 'block';
-        progressBar.value = 0;
-        progressText.textContent = '0%';
-
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', path, true);
-
-        xhr.upload.onprogress = function(e) {
-            if (e.lengthComputable) {
-                const percentComplete = Math.round((e.loaded / e.total) * 100);
-                progressBar.value = percentComplete;
-                progressText.textContent = percentComplete + '%';
-            }
-        };
-
-        xhr.onload = function() {
-            progressText.textContent = '100%';
-            setTimeout(() => {
-                progressWrapper.style.display = 'none';
-                if (xhr.status === 201) {
-                    alert('文件上传成功！');
-                    location.reload();
-                } else {
-                    alert(`文件上传失败: ${xhr.statusText}`);
-                }
-            }, 500); // 延迟，让用户可以看到100%
-        };
-
-        xhr.onerror = function() {
-            progressWrapper.style.display = 'none';
-            alert('上传时发生网络错误。');
-        };
-
-        xhr.send(formData);
-    }
-
-    // --- 文件删除功能 ---
-    const fileList = document.getElementById('fileList');
-    if (fileList) {
-        fileList.addEventListener('click', async (event) => {
-            const deleteButton = event.target.closest('.delete-btn');
-            if (!deleteButton) return;
-
-            const filePath = deleteButton.dataset.path;
-            const fileName = filePath.split('/').pop();
-
-            if (!confirm(`确定要删除文件 "${decodeURIComponent(fileName)}" 吗？此操作无法撤销。`)) {
-                return;
-            }
-
-            try {
-                const response = await fetch(filePath, {
-                    method: 'DELETE',
-                });
-
-                if (response.ok) {
-                    const listItem = deleteButton.closest('.file-item');
-                    if (listItem) {
-                        listItem.style.transition = 'opacity 0.3s ease';
-                        listItem.style.opacity = '0';
-                        setTimeout(() => {
-                            listItem.remove();
-                            if (fileList.children.length === 1 && fileList.children[0].id === 'no-files') {
-                                const noFilesLi = document.getElementById('no-files');
-                                if(fileList.getElementsByClassName('file-item').length === 0 && noFilesLi) {
-                                    noFilesLi.style.display = 'block';
-                                }
-                            }
-                        }, 300);
+            if (isUnloading && navigator.sendBeacon) {
+                navigator.sendBeacon(path, data);
+            } else {
+                fetch(path, {
+                    method: 'POST',
+                    body: data,
+                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                    keepalive: true
+                }).then(response => {
+                    if (response.ok) {
+                        console.log('内容已保存。');
+                        contentChanged = false;
                     }
-                } else {
-                    alert(`错误：无法删除文件。服务器状态码: ${response.status}`);
-                }
-            } catch (error) {
-                alert('错误：删除文件时发生网络错误。');
+                }).catch(error => console.error('保存时发生错误:', error));
+            }
+        };
+
+        editor.addEventListener('input', () => { contentChanged = true; });
+        editor.addEventListener('blur', () => saveContent(false));
+        window.addEventListener('pagehide', () => saveContent(true));
+
+        const fileInput = document.getElementById('fileInput');
+        const folderInput = document.getElementById('folderInput');
+        const progressWrapper = document.getElementById('progress-wrapper');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progress-text');
+        const fileArea = document.querySelector('.file-area');
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                processUploadQueue(Array.from(fileInput.files));
             }
         });
-    }
 
+        folderInput.addEventListener('change', () => {
+            if (folderInput.files.length > 0) {
+                processUploadQueue(Array.from(folderInput.files));
+            }
+        });
+
+        async function processUploadQueue(files) {
+            progressWrapper.style.display = 'block';
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const relativePath = file.customRelativePath || file.webkitRelativePath || file.name;
+                try {
+                    const overallPercent = Math.round(((i) / files.length) * 100);
+                    progressBar.value = overallPercent;
+                    progressText.textContent = `总体: ${overallPercent}% - 正在上传 ${relativePath}`;
+                    await uploadFile(file, relativePath);
+                } catch (error) {
+                    alert(`上传文件 "${relativePath}" 时出错: ${error.message}`);
+                    break;
+                }
+            }
+            progressText.textContent = '上传完成!';
+            setTimeout(() => {
+                alert('所有文件上传成功！');
+                location.reload();
+            }, 500);
+        }
+
+        function uploadFile(file, relativePath) {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('fileToUpload', file);
+                formData.append('relativePath', relativePath);
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', path, true);
+                xhr.onload = function() {
+                    if (xhr.status === 201) {
+                        resolve(xhr.responseText);
+                    } else {
+                        reject(new Error(`服务器错误: ${xhr.status} ${xhr.statusText}`));
+                    }
+                };
+                xhr.onerror = function() { reject(new Error('网络错误')); };
+                xhr.send(formData);
+            });
+        }
+
+        fileArea.addEventListener('dragenter', (e) => { e.preventDefault(); e.stopPropagation(); fileArea.classList.add('drag-over'); });
+        fileArea.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); });
+        fileArea.addEventListener('dragleave', (e) => { e.preventDefault(); e.stopPropagation(); fileArea.classList.remove('drag-over'); });
+        fileArea.addEventListener('drop', (e) => {
+            e.preventDefault(); e.stopPropagation(); fileArea.classList.remove('drag-over');
+            const items = e.dataTransfer.items;
+            const filesToUpload = [];
+            const promises = [];
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i].webkitGetAsEntry();
+                if (item) promises.push(traverseFileTree(item, filesToUpload));
+            }
+            Promise.all(promises).then(() => {
+                if (filesToUpload.length > 0) processUploadQueue(filesToUpload);
+            });
+        });
+
+        function traverseFileTree(item, files) {
+            return new Promise(resolve => {
+                if (item.isFile) {
+                    item.file(file => {
+                        file.customRelativePath = item.fullPath.startsWith('/') ? item.fullPath.substring(1) : item.fullPath;
+                        files.push(file);
+                        resolve();
+                    });
+                } else if (item.isDirectory) {
+                    const dirReader = item.createReader();
+                    const readAllEntries = (reader, allEntries = []) => {
+                        reader.readEntries(entries => {
+                            if (entries.length === 0) {
+                                Promise.all(allEntries.map(entry => traverseFileTree(entry, files))).then(() => resolve());
+                            } else {
+                                readAllEntries(reader, allEntries.concat(entries));
+                            }
+                        });
+                    };
+                    readAllEntries(dirReader);
+                } else {
+                    resolve();
+                }
+            });
+        }
+
+        // --- 文件列表交互 (删除/折叠) ---
+        const fileList = document.getElementById('fileList');
+        if (fileList) {
+            fileList.addEventListener('click', async (event) => {
+                const target = event.target;
+                const deleteButton = target.closest('.delete-btn');
+                const folderLink = target.closest('.file-link.is-folder');
+
+                // --- 删除逻辑 ---
+                if (deleteButton) {
+                    const path = deleteButton.dataset.path;
+                    const isDir = deleteButton.dataset.isDir === 'true';
+                    const name = deleteButton.dataset.name;
+                    const itemType = isDir ? '文件夹' : '文件';
+                    const message = `确定要删除${itemType} "${name}" 吗？${isDir ? '这将删除其中包含的所有内容，' : ''}此操作无法撤销。`;
+
+                    if (!confirm(message)) return;
+
+                    try {
+                        const response = await fetch(path, { method: 'DELETE' });
+                        if (response.ok) {
+                            const listItem = deleteButton.closest('li.file-item');
+                            if (listItem) {
+                                const nestedList = listItem.nextElementSibling;
+                                if (nestedList && nestedList.tagName === 'UL') {
+                                    nestedList.remove();
+                                }
+                                listItem.remove();
+                            }
+                        } else {
+                            alert(`错误：无法删除${itemType}。服务器状态码: ${response.status}`);
+                        }
+                    } catch (error) {
+                        alert(`错误：删除${itemType}时发生网络错误。`);
+                    }
+                }
+
+                // --- 折叠/展开逻辑 ---
+                if (folderLink) {
+                    const listItem = folderLink.closest('li.file-item');
+                    if(listItem) {
+                        listItem.classList.toggle('collapsed');
+                    }
+                }
+            });
+        }
+    });
 </script>
 
 </body>
